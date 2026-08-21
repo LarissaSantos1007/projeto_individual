@@ -1,12 +1,11 @@
-const express = require('express');
-const controller = require('../controller/produtoController');
+import { Router } from 'express';
+import * as controller from '../controller/produtoController';
 
-const router = express.Router();
-
+const router = Router();
 router.get('/', controller.listar);
 router.get('/:id', controller.buscarPorId);
 router.post('/', controller.criar);
 router.put('/:id', controller.atualizar);
 router.delete('/:id', controller.remover);
 
-module.exports = router;
+export default router;
