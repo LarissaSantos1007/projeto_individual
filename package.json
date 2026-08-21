@@ -1,0 +1,19 @@
+{
+  "name": "projeto-individual-estoque",
+  "version": "1.0.0",
+  "description": "Backend do sistema de controle de estoque",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "test": "node --check src/server.js && node --check src/app.js && node --check src/config/database.js && node --check src/model/produtoModel.js && node --check src/controller/produtoController.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
