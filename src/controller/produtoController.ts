@@ -20,6 +20,10 @@ export async function listar(req: Request, res: Response, next: NextFunction) {
   try { return res.json(await produtoModel.listar()); } catch (error) { return next(error); }
 }
 
+export async function listarEstoqueMinimo(req: Request, res: Response, next: NextFunction) {
+  try { return res.json(await produtoModel.listarEstoqueMinimo()); } catch (error) { return next(error); }
+}
+
 export async function buscarPorId(req: Request, res: Response, next: NextFunction) {
   try {
     const { id } = req.params;

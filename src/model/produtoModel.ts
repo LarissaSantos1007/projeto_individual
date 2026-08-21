@@ -19,6 +19,17 @@ export async function listar() {
   return rows;
 }
 
+export async function listarEstoqueMinimo() {
+  const { rows } = await db.query(`
+    SELECT id_produto, codigo, nome, descricao, id_categoria,
+           preco_unitario, quantidade_disponivel, quantidade_minima, status
+    FROM produto
+    WHERE quantidade_disponivel <= quantidade_minima
+    ORDER BY id_produto
+  `);
+  return rows;
+}
+
 export async function buscarPorId(id: number) {
   const { rows } = await db.query('SELECT * FROM produto WHERE id_produto = $1', [id]);
   return rows[0] || null;
