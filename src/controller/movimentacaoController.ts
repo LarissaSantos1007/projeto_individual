@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { MovimentacaoModel } from '../model/movimentacaoModel';
-import { ProdutoModel } from '../model/produtoModel';  // ← AGORA FUNCIONA
+import { ProdutoModel } from '../model/produtoModel';
 
 export class MovimentacaoController {
   static async getAll(req: Request, res: Response): Promise<void> {
@@ -54,47 +54,69 @@ export class MovimentacaoController {
     try {
       const { id_produto, tipo, quantidade, data, observacao, motivo, id_movimentacao_original } = req.body;
 
+      // ===== VALIDAÇÕES =====
+
+      // 1. Produto é obrigatório
       if (!id_produto) {
         res.status(400).json({ message: 'Produto é obrigatório' });
         return;
       }
+
+      // 2. Tipo deve ser ENTRADA ou RETIRADA
       if (!tipo || !['ENTRADA', 'RETIRADA'].includes(tipo)) {
         res.status(400).json({ message: 'Tipo deve ser ENTRADA ou RETIRADA' });
         return;
       }
-      if (!quantidade || quantidade <= 0) {
-        res.status(400).json({ message: 'Quantidade deve ser maior que zero' });
-        return;
-      }
-      if (!motivo || !['COMPRA', 'VENDA', 'USO_INTERNO', 'DEVOLUCAO', 'PERDA', 'AJUSTE'].includes(motivo)) {
-        res.status(400).json({ message: 'Motivo inválido' });
+
+      // 3. Quantidade deve ser um número válido e maior que zero
+      if (quantidade === undefined || quantidade === null) {
+        res.status(400).json({ message: 'Quantidade é obrigatória' });
         return;
       }
 
+      const qtd = Number(quantidade);
+      if (isNaN(qtd) || qtd <= 0 || !Number.isInteger(qtd)) {
+        res.status(400).json({ 
+          message: 'Quantidade deve ser um número inteiro maior que zero' 
+        });
+        return;
+      }
+
+      // 4. Motivo é obrigatório e deve ser válido
+      if (!motivo || !['COMPRA', 'VENDA', 'USO_INTERNO', 'DEVOLUCAO', 'PERDA', 'AJUSTE'].includes(motivo)) {
+        res.status(400).json({ 
+          message: 'Motivo inválido. Deve ser: COMPRA, VENDA, USO_INTERNO, DEVOLUCAO, PERDA ou AJUSTE' 
+        });
+        return;
+      }
+
+      // 5. Verifica se o produto existe
       const produto = await ProdutoModel.findById(id_produto);
       if (!produto) {
         res.status(404).json({ message: 'Produto não encontrado' });
         return;
       }
 
+      // 6. Para RETIRADA, verifica se tem estoque suficiente
       if (tipo === 'RETIRADA') {
         const saldo = await MovimentacaoModel.getSaldoProduto(id_produto);
-        if (saldo < quantidade) {
+        if (saldo < qtd) {
           res.status(400).json({ 
-            message: `Estoque insuficiente. Disponível: ${saldo}, solicitado: ${quantidade}` 
+            message: `Estoque insuficiente. Disponível: ${saldo}, solicitado: ${qtd}` 
           });
           return;
         }
       }
 
+      // 7. Cria a movimentação
       const movimentacao = await MovimentacaoModel.create({
         id_produto,
         tipo,
-        quantidade,
+        quantidade: qtd,
         data: data || new Date(),
-        observacao,
+        observacao: observacao || null,
         motivo,
-        id_movimentacao_original
+        id_movimentacao_original: id_movimentacao_original || null
       });
 
       res.status(201).json(movimentacao);
