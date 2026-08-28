@@ -1,0 +1,93 @@
+{
+  "info": {
+    "name": "Projeto Estoque - Produto",
+    "description": "Requisições da primeira entidade do backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "produtoId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "02 - Listar produtos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/produtos"
+      }
+    },
+    {
+      "name": "03 - Buscar produto por ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/produtos/{{produtoId}}"
+      }
+    },
+    {
+      "name": "04 - Produtos no estoque mínimo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/produtos/estoque-minimo"
+      }
+    },
+    {
+      "name": "05 - Criar produto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"P004\",\n  \"nome\": \"Monitor Gamer\",\n  \"descricao\": \"Monitor para computador\",\n  \"idCategoria\": 1,\n  \"precoUnitario\": 800,\n  \"quantidadeMinima\": 2,\n  \"status\": \"ATIVO\"\n}"
+        },
+        "url": "{{baseUrl}}/produtos"
+      }
+    },
+    {
+      "name": "06 - Atualizar produto",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"P001\",\n  \"nome\": \"Mouse Gamer Atualizado\",\n  \"descricao\": \"Mouse gamer atualizado\",\n  \"idCategoria\": 1,\n  \"precoUnitario\": 150,\n  \"quantidadeMinima\": 5,\n  \"status\": \"ATIVO\"\n}"
+        },
+        "url": "{{baseUrl}}/produtos/{{produtoId}}"
+      }
+    },
+    {
+      "name": "07 - Excluir produto",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/produtos/4"
+      }
+    }
+  ]
+}
